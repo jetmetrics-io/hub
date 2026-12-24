@@ -1,0 +1,38 @@
+/* На телефонах T1272 закрепляет шапку, не оставляя под неё места. */
+@media (max-width: 960px) {
+  #t-header:has(.t1272 .tmenu-mobile_positionfixed) { min-height: 65px; }
+  html:has(#t-header .t1272 .tmenu-mobile_positionfixed) { scroll-padding-top: 72px; }
+}
+#jm-hub-path[hidden] { display: none; }
+/* Путь из web-kit в общем меню. Встроенные разделы сохраняют свои ширину и отступы. */
+#jm-hub-path {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between;
+  box-sizing: border-box; margin: 0 auto; max-width: 1160px; padding: 18px 24px 12px;
+  font: 500 14px/1.45 Onest, system-ui, sans-serif;
+}
+#jm-hub-path .jm-breadcrumb {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 2px 9px;
+  padding: 0; margin: 0; font: inherit; list-style: none; color: var(--jm-muted, #6b7372);
+}
+#jm-hub-path li { margin: 0; padding: 0; min-width: 0; overflow-wrap: anywhere; }
+#jm-hub-path li + li::before { content: "›" / ""; margin-inline-end: 9px; color: var(--jm-muted, #6b7372); }
+#jm-hub-path a {
+  display: inline-flex; align-items: center; min-height: 36px;
+  font: inherit; color: var(--jm-green-press, #0b7d64) !important; text-decoration: none;
+}
+#jm-hub-path a:hover { text-decoration: underline; text-underline-offset: 3px; }
+#jm-hub-path a:focus-visible { outline: 2px solid var(--jm-green-deep, #064d2b); outline-offset: 2px; }
+#jm-hub-path + :is(.jm-cmp,.jm-comp,.jm-cheatsheets) { padding-top: 12px; }
+#jm-hub-path + .jm-cmp .jm-cmp-back, #jm-hub-path + .jm-comp .jm-back,
+#jm-hub-path .jm-save-bar > span { display: none; }
+#jm-hub-path .jm-save-bar { margin: 0; padding: 0; }
+#jm-hub-path.jm-hub-path--atlas { padding-block: 4px; }
+@media (max-width: 640px) {
+  #jm-hub-path { padding: 8px 16px; }
+  #jm-hub-path a { min-height: 44px; }
+  #jm-hub-path .jm-save-bar .jm-save-pin > span { display: none; }
+  #jm-hub-path .jm-save-bar .jm-save-pin { border: none; }
+  #jm-hub-path .jm-breadcrumb { gap: 2px 6px; font-size: 13px; }
+  #jm-hub-path li + li::before { margin-inline-end: 6px; }
+  #jm-hub-path.jm-hub-path--atlas { padding-bottom: 10px; }
+}

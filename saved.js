@@ -24,6 +24,8 @@
     '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-7-4.6L5 21Z" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/></svg>';
   let keys = [], ready = false, disposed = false, paid = false, request = 0, reading = false, refreshAfterWrite = false;
   let section, list, status, frame, notice, timer, atlasData, sheetData, metricData, articles, picker;
+  const previewSize = 3;
+  let expanded = false, more;
   const dashboard = {key: 'dashboard:funnel', kind: 'Дашборд', title: 'Дашборд воронки', href: '/hub-dashboards-funnel'};
   const kinds = {ab: 'Идея A/B-теста', seg: 'Сегмент', lie: 'Ошибка аналитики', psy: 'Психологический триггер'};
   items.set(dashboard.key, dashboard);
@@ -135,7 +137,7 @@
       if (home) renderHome();
       try { localStorage.setItem(signal, String(Date.now())); } catch (_) {}
       if (fromHome && !add) {
-        const next = list.children[Math.min(position, keys.length - 1)]?.querySelector('button') || list.querySelector('a');
+        const next = list.children[Math.min(position, list.children.length - 1)]?.querySelector('button') || list.querySelector('a');
         next?.focus({preventScroll: true});
         notify('Убрали из избранного', 'Вернуть', () => change(key, true, true));
         if (next) {
@@ -173,7 +175,7 @@
   }
   async function loadArticles() {
     if (!articles) {
-      const data = await load('/hub/articles.json');
+      const data = await window.jmHubArticles || await load('/hub/articles.json');
       articles = data.items.map(a => {
         const key = 'article:' + a.slug;
         const item = {key, kind: 'Статья', title: a.title, external: true,
@@ -248,13 +250,32 @@
     status = el('div', 'jm-save-status', 'Загружаем избранное…');
     status.setAttribute('role', 'status');
     list = el('div', 'jm-save-list');
-    section.append(heading, status, list, el('h2', 'jm-save-sections', 'Разделы'));
+    list.id = 'jm-save-list';
+    more = button('', event => {
+      expanded = !expanded;
+      renderHome();
+      if (!expanded) {
+        heading.scrollIntoView({block: 'nearest'});
+      } else {
+        const firstNew = list.children[previewSize];
+        firstNew?.scrollIntoView({block:'nearest'});
+        if (!event.detail) firstNew?.querySelector('a,button')?.focus({preventScroll:true});
+      }
+    });
+    more.classList.add('jm-save-more');
+    more.setAttribute('aria-controls', list.id);
+    more.hidden = true;
+    section.append(heading, status, list, more, el('h2', 'jm-save-sections', 'Разделы'));
     grid.before(section);
   }
   function renderHome() {
     if (!list) return;
     status.replaceChildren();
     list.replaceChildren();
+    if (keys.length <= previewSize) expanded = false;
+    more.hidden = keys.length <= previewSize;
+    more.setAttribute('aria-expanded', String(expanded));
+    more.textContent = expanded ? 'Свернуть' : 'Показать все (' + keys.length + ')';
     if (!keys.length) {
       const empty = el('div', 'jm-save-empty');
       empty.innerHTML = bookmark;
@@ -263,7 +284,7 @@
       list.append(empty);
       return;
     }
-    for (const key of keys) {
+    for (const key of expanded ? keys : keys.slice(0, previewSize)) {
       const item = items.get(key);
       const card = el('article', 'jm-save-card');
       const a = item ? link(item.href) : el('div');
@@ -409,7 +430,9 @@
       if (path === dashboard.href && !document.querySelector('.jm-save-bar')) {
         const bar = el('div', 'jm-save-bar');
         bar.append(el('span', '', dashboard.title), pin(dashboard.key, dashboard.title, true));
-        document.getElementById('jm-app')?.before(bar);
+        const nav = document.getElementById('jm-hub-path');
+        if (nav) nav.append(bar);
+        else document.getElementById('jm-app')?.before(bar);
       }
       if (home && changed) renderHome();
       paintPins();

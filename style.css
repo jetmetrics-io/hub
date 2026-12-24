@@ -133,8 +133,11 @@
 
 .jm-hub-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: var(--jm-space-5);
+}
+@media (min-width: 868px) {
+  .jm-hub .jm-hub-grid, .jm-hub .jm-save-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .jm-hub-card {
@@ -197,11 +200,18 @@
   opacity: 0.5;
 }
 
-.jm-hub-card-badge {
+.jm-hub-counts {
   position: absolute;
   top: var(--jm-space-4);
   right: var(--jm-space-4);
-  font-size: 11px;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - 72px);
+}
+.jm-hub-card-badge {
+  font-size: 12px;
   font-weight: var(--jm-w-semibold);
   color: var(--jm-muted);
   background: var(--jm-surface);

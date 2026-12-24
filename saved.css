@@ -19,6 +19,16 @@
 .jm-save-status { color: var(--jm-muted); }
 .jm-save-section a, .jm-save-bar a { color: #064d2b !important; text-decoration: none; }
 .jm-save-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.jm-save-more:not([hidden]) {
+  display: flex; margin: 16px auto 0; padding: 0 18px; font-weight: 600;
+  border: 1px solid var(--jm-line); color: var(--jm-green-deep);
+}
+.jm-save-more[hidden] { display: none; }
+.jm-save-more::after {
+  content: ""; width: 6px; height: 6px; margin: -3px 0 0 5px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.jm-save-more[aria-expanded=true]::after { transform: rotate(225deg); margin-top: 3px; }
 .jm-save-card, .jm-save-empty {
   border-radius: var(--jm-r-lg); border: 1px solid var(--jm-line); background: white;
   position: relative; min-width: 0;

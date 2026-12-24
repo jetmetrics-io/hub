@@ -33,14 +33,25 @@
   var script = document.currentScript;
   var ASSET_BASE = script && script.src ? script.src.replace(/app\.js.*$/, "") : "";
 
-  // The cheatsheet count lives in the library's own data.json — never copy it
-  // here, or the hub starts lying the day a cheatsheet is added.
-  var DATA_URL = "https://jetmetrics-static.storage.yandexcloud.net/hub-cheatsheets/data.json";
 
-  // Карточка Атласа у всех ведёт на ОДИН адрес (/hub-atlas). Free/pro больше НЕ
-  // разводим в хабе: с 2026-07-24 гейт полной версии живёт внутри самого приложения
-  // Атласа (оно само по paid.json решает, показать 3 карты или 28). См.
-  // site-state/SITE_STATE §7 и CHANGELOG. materials.json уже указывает на /hub-atlas.
+  // Каждый счётчик обновляется из своего каталога. Не задерживаем карточки,
+  // если отдельный источник медленный или временно недоступен.
+  function read(url) {
+    return fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+  }
+  const storage = 'https://jetmetrics-static.storage.yandexcloud.net/';
+  const sheets = window.jmHubSheets = read(storage + 'hub-cheatsheets/data.json');
+  const articles = window.jmHubArticles = read(ASSET_BASE + 'articles.json');
+  const atlas = read(storage + 'atlas/data/stats.json');
+  const pages = read(ASSET_BASE + 'section-counts.json');
+  const counters = {
+    cheatsheets: sheets.then(d => [[d?.items?.length, 'читшит', 'читшита', 'читшитов']]),
+    atlas: atlas.then(d => [[d?.maps, 'карта', 'карты', 'карт'], [d?.trees, 'дерево', 'дерева', 'деревьев']]),
+    metrics: atlas.then(d => [[d?.metrics, 'метрика', 'метрики', 'метрик']]),
+    compilations: pages.then(d => [[d?.compilations, 'подборка', 'подборки', 'подборок']]),
+    dashboards: pages.then(d => [[d?.dashboards, 'дашборд', 'дашборда', 'дашбордов']]),
+    articles: articles.then(d => [[d?.items?.length, 'статья', 'статьи', 'статей']])
+  };
 
   function pluralize(n, one, few, many) {
     var mod10 = n % 10;
@@ -50,7 +61,7 @@
     return many;
   }
 
-  function render(materials, sheetCount) {
+  function render(materials) {
     var grid = document.getElementById("jm-hub-grid");
     if (!grid) return;
     grid.innerHTML = "";
@@ -83,34 +94,26 @@
       desc.textContent = item.description || "";
       card.appendChild(desc);
 
-      if (isSoon) {
-        var badge = document.createElement("div");
-        badge.className = "jm-hub-card-badge";
-        badge.textContent = "Скоро";
-        card.appendChild(badge);
-      } else if (item.showCount && sheetCount) {
-        // No count means data.json didn't load — show no badge rather than a
-        // stale number.
-        var countBadge = document.createElement("div");
-        countBadge.className = "jm-hub-card-badge jm-hub-card-badge--live";
-        countBadge.textContent = sheetCount + " " + pluralize(sheetCount, "читшит", "читшита", "читшитов");
-        card.appendChild(countBadge);
+      if (!isSoon && counters[item.id]) {
+        const counts = document.createElement('span');
+        counts.className = 'jm-hub-counts';
+        card.append(counts);
+        counters[item.id].then(rows => {
+          for (const [n, one, few, many] of rows) {
+            if (!Number.isSafeInteger(n) || n < 1) continue;
+            const badge = document.createElement('span');
+            badge.className = 'jm-hub-card-badge jm-hub-card-badge--live';
+            badge.textContent = n + ' ' + pluralize(n, one, few, many);
+            counts.append(badge);
+          }
+        });
       }
-
       grid.appendChild(card);
     });
   }
 
-  var materialsPromise = fetch(ASSET_BASE + "materials.json").then(function (r) { return r.json(); });
-  // Карточки избранного берут свежие названия и обложки из того же ответа.
-  var library = window.jmHubSheets = fetch(DATA_URL)
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .catch(function () { return null; });
-  var countPromise = library.then(function (data) { return data ? data.items.length : null; });
-
-  Promise.all([materialsPromise, countPromise])
-    .then(function (results) {
-      render(results[0].materials || [], results[1]);
-    })
-    .catch(function (err) { console.error("JM Hub: failed to load materials.json", err); });
+  read(ASSET_BASE + 'materials.json').then(data => {
+    if (data?.materials) render(data.materials);
+    else console.error('JM Hub: failed to load materials.json');
+  });
 })();
