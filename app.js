@@ -57,6 +57,7 @@
     materials.forEach(function (item) {
       var isSoon = !!item.comingSoon;
       var card = document.createElement(isSoon ? "div" : "a");
+      card.dataset.hubSection = item.id;
       card.className = "jm-hub-card" + (isSoon ? " jm-hub-card--soon" : "");
       if (!isSoon) {
         card.href = item.link;
@@ -101,10 +102,11 @@
   }
 
   var materialsPromise = fetch(ASSET_BASE + "materials.json").then(function (r) { return r.json(); });
-  var countPromise = fetch(DATA_URL)
+  // Карточки избранного берут свежие названия и обложки из того же ответа.
+  var library = window.jmHubSheets = fetch(DATA_URL)
     .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) { return data ? data.items.length : null; })
     .catch(function () { return null; });
+  var countPromise = library.then(function (data) { return data ? data.items.length : null; });
 
   Promise.all([materialsPromise, countPromise])
     .then(function (results) {

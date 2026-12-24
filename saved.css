@@ -1,0 +1,114 @@
+/* Стили отдельных элементов, без переопределения темы или кнопок Тильды. */
+.jm-save-pin, .jm-save-action, .jm-save-notice, .jm-save-bar {
+  font: 500 14px/1.4 Onest, system-ui, sans-serif;
+  box-sizing: border-box;
+}
+.jm-save-pin, .jm-save-action {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px; padding: 0 10px; gap: 6px;
+  color: #064d2b; background: #fff; cursor: pointer; border: 0; border-radius: 10px;
+}
+.jm-save-pin { color: #6b7372; fill: none; flex: none; }
+.jm-save-pin[aria-pressed=true] { color: #0b7d64; fill: currentColor; }
+.jm-save-pin[aria-busy=true] { cursor: progress; opacity: .6; }
+.jm-save-pin:hover, .jm-save-action:hover { background: #e7f6f1; }
+.jm-save-pin:focus-visible, .jm-save-action:focus-visible, .jm-save-section a:focus-visible,
+.jm-save-bar :focus-visible { outline: 2px solid #064d2b; outline-offset: 1px; }
+.jm-save-section h2 { font-size: 18px; font-weight: 600; margin: 0 0 16px; color: var(--jm-ink); line-height: 1.33; }
+.jm-save-section .jm-save-sections { margin-top: 40px; }
+.jm-save-status { color: var(--jm-muted); }
+.jm-save-section a, .jm-save-bar a { color: #064d2b !important; text-decoration: none; }
+.jm-save-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.jm-save-card, .jm-save-empty {
+  border-radius: var(--jm-r-lg); border: 1px solid var(--jm-line); background: white;
+  position: relative; min-width: 0;
+}
+.jm-save-empty { grid-column: 1 / -1; text-align: center; padding: 24px 16px; color: #6b7372; }
+.jm-save-empty svg { color: #0b7d64; fill: none; }
+.jm-save-empty p { max-width: 54ch; margin: 8px auto 12px; line-height: 1.5; text-wrap: balance; }
+.jm-save-empty a {
+  display: inline-flex; min-height: 44px; justify-content: center; align-items: center;
+  font-weight: 600; color: #20262e !important; padding: 8px 16px; margin: 4px;
+  border-radius: 10px; border: 1px solid var(--jm-line);
+}
+.jm-save-empty a:hover { background: var(--jm-green-tint); }
+.jm-save-card { container-type: inline-size; }
+.jm-save-card > :first-child { display: block; height: 100%; color: var(--jm-ink) !important; border-radius: inherit; }
+.jm-save-card:focus-within, .jm-save-card:hover { border-color: var(--jm-green); box-shadow: var(--jm-e2); }
+.jm-save-cover {
+  display: grid; overflow: hidden; place-items: center; aspect-ratio: 16 / 10;
+  border-radius: 15px 15px 0 0; border-bottom: 1px solid var(--jm-line); background: var(--jm-bg);
+}
+.jm-save-cover img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; }
+.jm-save-cover[data-type=cs] img { object-position: center top; }
+.jm-save-cover[data-type=map] img { object-fit: contain; }
+.jm-save-cover svg { width: min(32%, 76px); height: auto; color: #0b7d64; fill: none; }
+.jm-save-text {
+  display: grid; gap: 4px; padding: 16px 18px 18px;
+  font-weight: 600; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere;
+}
+.jm-save-kind { font: 500 11px/1.35 'IBM Plex Mono', monospace; color: #6b7372; text-transform: uppercase; letter-spacing: .045em; padding-right: 28px; }
+.jm-save-card .jm-save-pin, .jm-cs-card-thumb-wrap .jm-save-pin {
+  position: absolute; z-index: 1; background: transparent; padding: 0; right: 6px; top: calc(62.5cqw - 26px);
+}
+.jm-cs-card-thumb-wrap .jm-save-pin { top: auto; bottom: 4px; right: 4px; }
+.jm-save-card .jm-save-pin::before, .jm-cs-card-thumb-wrap .jm-save-pin::before {
+  content: ''; position: absolute; inset: 5px; background: white; z-index: -1;
+  box-shadow: 0 3px 14px rgba(8,11,13,.1); border-radius: 8px;
+}
+.jm-save-card .jm-save-pin:hover::before, .jm-cs-card-thumb-wrap .jm-save-pin:hover::before { background: #e7f6f1; }
+.jm-cs-lightbox-actions { flex-wrap: wrap; }
+.jm-cs-lightbox-actions .jm-save-pin { border: 1px solid #e4e8ec; order: -1; }
+.jm-save-notice {
+  position: fixed; right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 2147483646;
+  display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 32px); padding: 6px 6px 6px 16px;
+  border-radius: 12px; background: white; color: #20262e;
+  box-shadow: 0 8px 32px rgba(8,11,13,.15); border: 1px solid #e4e8ec;
+}
+.jm-save-notice button:last-child { font-size: 20px; }
+.jm-save-notice button { color: #0b7d64; font-weight: 600; }
+.jm-save-bar {
+  max-width: 1160px; display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; margin: 0 auto; padding: 4px 16px; color: #20262e;
+}
+
+.jm-save-bar > .jm-save-pin { font-weight: 600; border: 1px solid #e4e8ec; }
+@media (max-width: 640px) {
+  .jm-save-list { grid-template-columns: 1fr; gap: 12px; }
+  .jm-save-card > :first-child { display: flex; align-items: center; padding: 12px 50px 12px 12px; gap: 10px; min-height: 96px; }
+  .jm-save-card .jm-save-pin { top: 50%; transform: translateY(-50%); }
+  .jm-save-cover { border-radius: 8px; border: 1px solid var(--jm-line); flex: 0 0 28%; aspect-ratio: 1; }
+  .jm-save-cover[data-type=map] img { object-fit: cover; }
+  .jm-save-text { padding: 0; font-size: 15px; }
+  .jm-save-kind { padding: 0; }
+  .jm-save-empty a { display: flex; margin: 8px 0 0; }
+  .jm-save-notice { right: 16px; }
+  .jm-save-action { padding: 0 6px; }
+}
+.jm-articles-chooser {
+  box-sizing: border-box; background: white; color: #080b0d; padding: 18px 22px;
+  max-width: min(94vw, 680px); width: 100%; max-height: 84dvh; border: 1px solid #e4e8ec;
+  border-radius: 16px; font: 500 16px/1.4 Onest, system-ui, sans-serif;
+}
+.jm-articles-chooser[open] { display: flex; flex-direction: column; gap: 12px; }
+.jm-articles-chooser::backdrop { background: rgb(8 11 13 / .45); }
+.jm-articles-chooser header, .jm-posts-list > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.jm-articles-chooser [hidden] { display: none !important; }
+.jm-articles-chooser header h2 { margin: 0; font: 700 22px/1.2 Onest, sans-serif; }
+.jm-articles-chooser button { min-width: 44px; min-height: 44px; cursor: pointer; }
+.jm-articles-chooser header button { font-size: 24px; border: none; background: transparent; color: #20262e; }
+.jm-articles-chooser input { min-height: 44px; border: 1px solid #98a0a6; font: inherit; border-radius: 10px; padding: 8px 12px; width: 100%; box-sizing: border-box; }
+.jm-posts-list { overflow-y: auto; overscroll-behavior: contain; }
+.jm-posts-list > div { padding: 7px 0; }
+.jm-posts-list > div + div { border-top: 1px solid #e4e8ec; }
+.jm-posts-list a { color: #20262e !important; text-decoration: none; overflow-wrap: anywhere; }
+.jm-posts-list a:hover { color: #0b7d64 !important; text-decoration: underline; }
+.jm-articles-chooser :focus-visible { outline: 2px solid #0b7d64; outline-offset: -2px; }
+@media (max-width: 460px) { .jm-articles-chooser { font-size: 15px; padding: 12px 16px; } }
+.jm-save-cover[data-type="article"] { background: #eaf2ff; }
+.jm-save-cover[data-type="metric"] { background: #e7f6f1; }
+.jm-save-cover[data-type="entry"] { background: #f0ebfa; }
+.jm-save-cover[data-type="dashboard"] { background: #fff4d6; }
+.jm-save-cover[data-type="article"] svg { color: #357ef0; }
+.jm-save-cover[data-type="entry"] svg { color: #6d4fb0; }
+.jm-save-cover[data-type="dashboard"] svg { color: #936600; }
