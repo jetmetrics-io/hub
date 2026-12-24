@@ -1,8 +1,13 @@
 (function () {
+  const guestGrid = document.getElementById('jm-kb-grid');
+  const grid = guestGrid || document.getElementById('jm-hub-grid');
+  if (!grid) return;
+  const prefix = guestGrid ? 'jm-kb' : 'jm-hub';
+
   // Пришли со старой открытой страницы дашборда (/dashboards-funnel → «Зарегистрироваться» / «Войти»): после входа
   // Тильда открывает Хаб, а человек шёл за дашбордом — один раз уводим туда (отметку ставит dashboards/funnel/loader.js)
   try {
-    var go = JSON.parse(localStorage.getItem("jm.goto") || "null");
+    var go = !guestGrid && JSON.parse(localStorage.getItem("jm.goto") || "null");
     if (go) {
       localStorage.removeItem("jm.goto");
       if (/^\/hub-[a-z-]+$/.test(go.path) && Date.now() - go.at < 86400000) { location.replace(go.path); return; }
@@ -12,6 +17,7 @@
   // Кто вошёл и «Выйти» — вход по почте (sign-in, с переключения с кабинета Тильды): почта из пропуска
   // сервера входа, jmAuth грузит HEAD сайта. Без jmAuth (кабинет Тильды) строки нет.
   (function account() {
+    if (guestGrid) return;
     var auth = window.jmAuth;
     var header = document.querySelector(".jm-hub-header");
     if (!auth || !auth.signedIn() || !header) return;
@@ -40,8 +46,12 @@
     return fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
   }
   const storage = 'https://jetmetrics-static.storage.yandexcloud.net/';
-  const sheets = window.jmHubSheets = read(storage + 'hub-cheatsheets/data.json');
-  const articles = window.jmHubArticles = read(ASSET_BASE + 'articles.json');
+  const sheets = read(storage + 'hub-cheatsheets/data.json');
+  const articles = read(ASSET_BASE + 'articles.json');
+  if (!guestGrid) {
+    window.jmHubSheets = sheets;
+    window.jmHubArticles = articles;
+  }
   const atlas = read(storage + 'atlas/data/stats.json');
   const pages = read(ASSET_BASE + 'section-counts.json');
   const counters = {
@@ -62,16 +72,16 @@
   }
 
   function render(materials) {
-    var grid = document.getElementById("jm-hub-grid");
-    if (!grid) return;
     grid.innerHTML = "";
     materials.forEach(function (item) {
       var isSoon = !!item.comingSoon;
       var card = document.createElement(isSoon ? "div" : "a");
       card.dataset.hubSection = item.id;
-      card.className = "jm-hub-card" + (isSoon ? " jm-hub-card--soon" : "");
+      card.className = prefix + '-card';
+      if (isSoon) card.classList.add(prefix + '-card--soon');
       if (!isSoon) {
-        card.href = item.link;
+        // Без отдельного лендинга открываем сам раздел. Вход сохранит адрес.
+        card.href = guestGrid && item.landing ? item.landing : item.link;
         // Explicit _self so a stray <base target="_blank"> on the host Tilda
         // page can't force these into a new tab. Links off the site (Статьи →
         // Teletype, 21.10.2026) open in a new tab so the hub stays open.
@@ -80,29 +90,29 @@
       }
 
       var icon = document.createElement("div");
-      icon.className = "jm-hub-card-icon";
+      icon.className = prefix + '-card-icon';
       icon.textContent = item.icon || "📁";
       card.appendChild(icon);
 
       var title = document.createElement("div");
-      title.className = "jm-hub-card-title";
+      title.className = prefix + '-card-title';
       title.textContent = item.title;
       card.appendChild(title);
 
       var desc = document.createElement("div");
-      desc.className = "jm-hub-card-desc";
+      desc.className = prefix + '-card-desc';
       desc.textContent = item.description || "";
       card.appendChild(desc);
 
       if (!isSoon && counters[item.id]) {
         const counts = document.createElement('span');
-        counts.className = 'jm-hub-counts';
+        counts.className = prefix + '-counts';
         card.append(counts);
         counters[item.id].then(rows => {
           for (const [n, one, few, many] of rows) {
             if (!Number.isSafeInteger(n) || n < 1) continue;
             const badge = document.createElement('span');
-            badge.className = 'jm-hub-card-badge jm-hub-card-badge--live';
+            badge.classList.add(prefix + '-card-badge', prefix + '-card-badge--live');
             badge.textContent = n + ' ' + pluralize(n, one, few, many);
             counts.append(badge);
           }
@@ -113,7 +123,8 @@
   }
 
   read(ASSET_BASE + 'materials.json').then(data => {
-    if (data?.materials) render(data.materials);
+    if (Array.isArray(data?.materials)) render(data.materials);
+    else if (guestGrid) grid.textContent = 'Не удалось загрузить разделы. Обновите страницу.';
     else console.error('JM Hub: failed to load materials.json');
   });
 })();
