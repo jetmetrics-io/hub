@@ -23,10 +23,11 @@
   const bookmark = '<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">' +
     '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-7-4.6L5 21Z" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/></svg>';
   let keys = [], ready = false, disposed = false, paid = false, request = 0, reading = false, refreshAfterWrite = false;
-  let section, list, status, frame, notice, timer, atlasData, sheetData, metricData, articles, picker;
-  const previewSize = 3;
+  let homeLayout, count, jump, list, status, frame, notice, timer, atlasData, sheetData, metricData, articles, picker;
+  const previewSize = 6;
   let expanded = false, more;
-  const dashboard = {key: 'dashboard:funnel', kind: 'Дашборд', title: 'Дашборд воронки', href: '/hub-dashboards-funnel'};
+  const dashboard = {key: 'dashboard:funnel', kind: 'Дашборд', title: 'Дашборд воронки',
+    href: '/hub-dashboards-funnel', src: origin + '/hub/covers/funnel-demo.jpg'};
   const kinds = {ab: 'Идея A/B-теста', seg: 'Сегмент', lie: 'Ошибка аналитики', psy: 'Психологический триггер'};
   items.set(dashboard.key, dashboard);
 
@@ -72,7 +73,7 @@
     delete window.jmSaved;
     closeNotice();
     publishToFrame();
-    section?.remove();
+    if (homeLayout) homeLayout.replaceWith(homeLayout.querySelector('#jm-hub-grid'));
     picker?.remove();
     document.querySelectorAll('.jm-save-bar').forEach(bar => bar.remove());
     document.querySelectorAll('.jm-save-pin').forEach(b => b.remove());
@@ -179,6 +180,7 @@
       articles = data.items.map(a => {
         const key = 'article:' + a.slug;
         const item = {key, kind: 'Статья', title: a.title, external: true,
+          src: origin + '/hub/covers/article-' + encodeURIComponent(a.slug) + '.png',
           href: new URL(encodeURIComponent(a.slug), data.base).href};
         items.set(key, item);
         return item;
@@ -200,7 +202,7 @@
       jobs.push(load('/atlas/data/reference.json').then(data => {
         for (const m of data.metrics) {
           const key = 'metric:' + m.mid;
-          items.set(key, {key, title: m.name, kind: 'Метрика', allowed: true,
+          items.set(key, {key, title: m.name, kind: 'Метрика', unit: m.unit, allowed: true,
             href: '/hub-atlas?view=metrics&metric=' + m.mid});
         }
         metricData = true;
@@ -231,7 +233,7 @@
             items.set(key, {key, title: item.name, kind: type === 'map' ? 'Карта метрик' : 'Дерево драйверов',
               href: type === 'map' ? '/hub-atlas-' + item.slug : '/hub-atlas-trees?tree=' + item.slug,
               allowed: paid || free.has(item.name), nested: !!item.parent,
-              src: covers[key] ? origin + '/hub/covers/' + covers[key] + '.png' : ''});
+              src: origin + '/hub/covers/' + (covers[key] || type + '-' + encodeURIComponent(item.slug)) + '.png'});
           }
         }
         atlasData = true;
@@ -240,13 +242,110 @@
     await Promise.all(jobs);
   }
 
+  const thumbnailIcons = {
+    metric: '<path d="M8 36h32M9 29l10-12 8 7 11-13" class="stroke"/>',
+    count: `
+      <path d="M14 37l5-26M28 37l5-26" class="stroke"/>
+      <path d="M10 19h29M8 29h29" class="stroke"/>`,
+    percent: `
+      <circle cx="16" cy="16" r="5" class="paper"/><circle cx="32" cy="32" r="5" class="paper"/>
+      <path d="M12 36l24-24" class="stroke"/>`,
+    money: `
+      <ellipse cx="22" cy="31" rx="13" ry="6" class="paper"/>
+      <path d="M9 24v7m26-7v7" class="wire"/>
+      <ellipse cx="22" cy="24" rx="13" ry="6" class="paper"/>
+      <path d="M9 17v7m26-7v7" class="wire"/>
+      <ellipse cx="22" cy="17" rx="13" ry="6" class="soft"/>
+      <path d="M19 17h6" class="wire"/>`,
+    time: `
+      <circle cx="24" cy="24" r="14" class="paper"/>
+      <path d="M24 15v9l6 4" class="stroke"/><circle cx="24" cy="24" r="2" class="solid"/>`,
+    ab: `
+      <rect x="5" y="12" width="17" height="24" rx="4" class="paper"/>
+      <rect x="26" y="12" width="17" height="24" rx="4" class="solid"/>
+      <path d="M9.6 29l3.9-10 4 10m-6.2-3.5h4.5" class="wire"/>
+      <path d="M31.8 19v10h3.5c4.8 0 4.1-5.3.1-5.3h-3.6m0-4.7H35c4.5 0 4.2 4.7.4 4.7" fill="none" stroke="white" stroke-width="1.9"/>`,
+    seg: `
+      <path d="M22 10a14.5 14.5 0 1 0 15.7 16H22Z" class="paper"/>
+      <path d="M26 7.7V22h14.3A15 15 0 0 0 26 7.7Z" class="solid"/>
+      <path d="M22 26 13 36" class="wire"/>`,
+    lie: `
+      <path d="M30 30l9 9" class="stroke"/>
+      <circle cx="21" cy="21" r="13" class="paper"/>
+      <path d="M21 14v8" class="stroke"/><circle cx="21" cy="27.5" r="1.8" class="solid"/>`,
+    psy: `
+      <path d="M16 40v-8c-5-3-7-7-7-12a14 14 0 0 1 28 0l4 8h-5v5a2 2 0 0 1-2 2h-6v5Z" class="paper"/>
+      <path d="m25 11-9 12h6l-1 8 10-13h-7Z" class="solid"/>`,
+    any: '<path d="M13 38V12a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v26l-11-7z" class="paper"/>'
+  };
+  const perUnit = {'Количество':'count','%':'percent','Время':'time','Деньги':'money'};
+
+  // Берём обозначение самой метрики из русского названия. Например, SKU и CRM
+  // в названии «% возвратов по SKU» или «Оплата CRM» не обозначают метрику.
+  function metricLabel(name) {
+    const title = name.replace(/\s*\/\s*/g, '/');
+    if (/^Соотношение LTV к CAC$/i.test(title)) return 'LTV/CAC';
+    const match = title.match(/(?:^|[\s(])(DAU\/MAU|LTV\/CAC|CTR|CPM|DAU|MAU|WAU|PCU|ACU|CAC|ARPC|GMV|AOV|ROI|NPS|CSAT|EOQ|GMROI|CPC|INP|LCP|CLS|CPL|LTV|ROAS|ARPU|NRR|MRR|ARR|GRR|CR|ARPPU|ARPA)(?=$|[\s)])/i);
+    if (match) return match[1].toUpperCase();
+    return title.match(/^(SLA|ФОТ)(?: |$)|\((SLA|ФОТ)\)$/)?.[0].replace(/[() ]/g, '') || '';
+  }
+
+  function thumbnail(key, item) {
+    const [family, group] = key.split(':');
+    const type = family === 'entry' ? group : family;
+    const cover = el('span', 'jm-save-cover');
+    cover.dataset.type = type;
+    cover.setAttribute('aria-hidden', 'true');
+    const label = type === 'metric' && item ? metricLabel(item.title) : '';
+    if (label) {
+      cover.classList.add('abbreviation');
+      if (label.length > 5) cover.classList.add('long');
+      cover.textContent = label;
+    } else if (item?.src) {
+      const img = new Image();
+      img.alt = '';
+      img.loading = 'lazy';
+      img.width = 68;
+      img.height = 48;
+      img.onerror = () => {
+        cover.classList.remove('has-image');
+        const number = type === 'cs' && item.kind.match(/№\d+/)?.[0];
+        if (number) cover.textContent = number;
+        else cover.innerHTML = bookmark;
+      };
+      cover.classList.add('has-image');
+      cover.append(img);
+      img.src = item.src;
+    } else {
+      const icon = type === 'metric' ? (perUnit[item?.unit] || 'metric') : type;
+      cover.innerHTML = '<svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false">' +
+        (thumbnailIcons[icon] || thumbnailIcons.any) + '</svg>';
+    }
+    return cover;
+  }
+
   function buildHome() {
     const grid = document.getElementById('jm-hub-grid');
     if (!grid) return;
-    section = el('section', 'jm-save-section');
+    homeLayout = el('div', 'jm-save-layout');
+    const catalogSection = el('section', 'jm-save-catalog');
+    const catalogHead = el('div', 'jm-save-head');
+    const catalogTitle = el('h2', '', 'Разделы');
+    catalogTitle.id = 'jm-sections-title';
+    catalogTitle.tabIndex = -1;
+    catalogSection.setAttribute('aria-labelledby', catalogTitle.id);
+    const section = el('section', 'jm-save-section');
+    const savedHead = el('div', 'jm-save-head');
     const heading = el('h2', '', 'Избранное');
     heading.id = 'jm-saved-title';
+    heading.tabIndex = -1;
+    count = el('span', 'jm-save-count');
+    count.hidden = true;
+    heading.append(count);
     section.setAttribute('aria-labelledby', heading.id);
+    jump = link('#' + heading.id, 'Избранное ↓', 'jm-save-jump');
+    catalogHead.append(catalogTitle, jump);
+    savedHead.append(heading, link('#' + catalogTitle.id, 'К разделам ↑', 'jm-save-jump'));
     status = el('div', 'jm-save-status', 'Загружаем избранное…');
     status.setAttribute('role', 'status');
     list = el('div', 'jm-save-list');
@@ -265,17 +364,22 @@
     more.classList.add('jm-save-more');
     more.setAttribute('aria-controls', list.id);
     more.hidden = true;
-    section.append(heading, status, list, more, el('h2', 'jm-save-sections', 'Разделы'));
-    grid.before(section);
+    section.append(savedHead, status, list, more);
+    grid.before(homeLayout);
+    catalogSection.append(catalogHead, grid);
+    homeLayout.append(catalogSection, section);
   }
   function renderHome() {
     if (!list) return;
     status.replaceChildren();
     list.replaceChildren();
+    count.textContent = String(keys.length);
+    count.hidden = false;
+    jump.textContent = 'Избранное (' + keys.length + ') ↓';
     if (keys.length <= previewSize) expanded = false;
     more.hidden = keys.length <= previewSize;
     more.setAttribute('aria-expanded', String(expanded));
-    more.textContent = expanded ? 'Свернуть' : 'Показать все (' + keys.length + ')';
+    more.textContent = expanded ? 'Свернуть' : 'Показать все ' + keys.length;
     if (!keys.length) {
       const empty = el('div', 'jm-save-empty');
       empty.innerHTML = bookmark;
@@ -289,28 +393,12 @@
       const card = el('article', 'jm-save-card');
       const a = item ? link(item.href) : el('div');
       if (item?.external) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-      const cover = el('span', 'jm-save-cover');
-      cover.dataset.type = key.split(':')[0];
       const title = item?.title || 'Материал снят с публикации';
-      if (item?.src) {
-        const img = new Image();
-        img.alt = '';
-        img.loading = 'lazy';
-        img.onerror = () => { cover.innerHTML = bookmark; };
-        img.src = item.src;
-        cover.append(img);
-      } else {
-        const paths = {metric: 'M4 20V4m0 16h17M8 15l4-5 4 2 5-7',
-          article: 'M5 3h14v18H5z M9 8h6M9 12h6M9 16h4',
-          dashboard: 'M3 3h8v8H3z M15 3h6v8h-6z M3 15h18v6H3z',
-          entry: {ab: 'M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14h8',
-            seg: 'M10 3a9 9 0 1 0 11 11H10ZM14 3v7h7a9 9 0 0 0-7-7Z',
-            lie: 'M12 3 2 21h20ZM12 10v4m0 3v.2',
-            psy: 'M20 11c0-5-3-8-8-8s-8 3-8 8l-2 4h3v4h5v2m8 0v-5l2-5ZM12 7l-2 4h4l-2 4'
-          }[key.split(':')[1]]};
-        const diagram = 'M9 3h6v5H9z M2 16h7v5H2z M15 16h7v5h-7z M12 8v4M5 16v-4h14v4';
-        cover.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="' +
-          (paths[cover.dataset.type] || diagram) + '"/></svg>';
+      const cover = thumbnail(key, item);
+      if (item?.unit) {
+        const unit = item.unit === '%' ? 'Проценты' : item.unit;
+        a.title = unit;
+        a.setAttribute('aria-label', [item.kind, title, unit].join(', '));
       }
       const text = el('span', 'jm-save-text');
       text.append(el('span', 'jm-save-kind', item?.kind || 'Недоступно'), el('span', '', title));

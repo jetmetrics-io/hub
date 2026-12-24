@@ -137,7 +137,7 @@
   gap: var(--jm-space-5);
 }
 @media (min-width: 868px) {
-  .jm-hub .jm-hub-grid, .jm-hub .jm-save-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .jm-hub .jm-hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .jm-hub-card {
