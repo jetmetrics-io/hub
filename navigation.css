@@ -24,14 +24,18 @@
 #jm-hub-path a:focus-visible { outline: 2px solid var(--jm-green-deep, #064d2b); outline-offset: 2px; }
 #jm-hub-path + :is(.jm-cmp,.jm-comp,.jm-cheatsheets) { padding-top: 12px; }
 #jm-hub-path + .jm-cmp .jm-cmp-back, #jm-hub-path + .jm-comp .jm-back,
-#jm-hub-path .jm-save-bar > span { display: none; }
+#jm-hub-path .jm-save-bar > span,
+#jm-hub-path .jm-save-bar .jm-save-pin > span { display: none; }
+/* У воронки закладка стоит сразу после названия дашборда. */
+#jm-hub-path:has(> .jm-save-bar) { justify-content: flex-start; flex-wrap: nowrap; gap: 0; }
 #jm-hub-path .jm-save-bar { margin: 0; padding: 0; }
+#jm-hub-path .jm-save-bar .jm-save-pin { min-width: 36px; min-height: 36px; padding: 0; border: 0; }
+#jm-hub-path .jm-save-bar .jm-save-pin svg { width: 18px; height: 18px; }
 #jm-hub-path.jm-hub-path--atlas { padding-block: 4px; }
 @media (max-width: 640px) {
   #jm-hub-path { padding: 8px 16px; }
   #jm-hub-path a { min-height: 44px; }
-  #jm-hub-path .jm-save-bar .jm-save-pin > span { display: none; }
-  #jm-hub-path .jm-save-bar .jm-save-pin { border: none; }
+  #jm-hub-path .jm-save-bar .jm-save-pin { min-width: 44px; min-height: 44px; }
   #jm-hub-path .jm-breadcrumb { gap: 2px 6px; font-size: 13px; }
   #jm-hub-path li + li::before { margin-inline-end: 6px; }
   #jm-hub-path.jm-hub-path--atlas { padding-bottom: 10px; }
